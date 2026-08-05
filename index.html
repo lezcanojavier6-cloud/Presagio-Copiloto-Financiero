@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presagio Copiloto Financiero</title>
+<style>
+body{margin:0;background:#07111f;color:#f5f7fb;font-family:Arial,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:18px}
+header{display:flex;gap:12px;align-items:center}
+.logo{width:48px;height:48px;border-radius:14px;background:#3182f6;display:grid;place-items:center;font-weight:bold}
+nav{display:flex;gap:8px;overflow:auto;margin:18px 0}
+nav button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#3182f6;color:white;font-weight:bold}
+.card{background:#101d2f;border:1px solid #263a56;border-radius:16px;padding:18px;margin:14px 0}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.action{background:#14253c;border:1px solid #263a56;border-radius:14px;padding:18px;cursor:pointer}
+label{display:block;color:#a9b8cc;font-size:13px;margin:12px 0 6px}
+input,select{width:100%;padding:11px;border-radius:9px;border:1px solid #263a56;background:#0b1626;color:white}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:9px;border-bottom:1px solid #263a56;text-align:left}
+.small{color:#a9b8cc;font-size:12px}
+.notice{border-left:4px solid #f4c451;background:#202637;padding:12px;border-radius:9px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">PC</div><div><h1>Presagio Copiloto Financiero</h1><div class="small">Piloto web funcional</div></div></header>
+
+<nav>
+<button onclick="show('inicio')">Inicio</button>
+<button onclick="show('inversion')">Analizar inversión</button>
+<button onclick="show('simulador')">Simular cartera</button>
+<button onclick="show('informe')">Informe de activo</button>
+</nav>
+
+<section id="inicio" class="page card">
+<h2>¿Qué querés analizar hoy?</h2>
+<div class="grid">
+<div class="action" onclick="show('inversion')"><b>💰 Analizar una inversión</b><p class="small">Ingresá un importe y mirá escenarios.</p></div>
+<div class="action" onclick="show('simulador')"><b>💼 Simular cartera</b><p class="small">Distribución según perfil y capital.</p></div>
+<div class="action" onclick="show('informe')"><b>📄 Informe de activo</b><p class="small">Buscá por ticker.</p></div>
+</div>
+</section>
+
+<section id="inversion" class="page card hidden">
+<h2>Analizar una inversión</h2>
+<label>Importe</label><input id="amount" type="number" value="10000000">
+<label>Moneda</label><select id="currency"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select>
+<label>Activo</label><select id="asset"><option>SPY</option><option>MSFT</option><option>NVDA</option><option>URA</option></select>
+<label>Perfil</label><select id="profile"><option>Conservador</option><option selected>Moderado</option><option>Agresivo</option></select>
+<button class="btn" onclick="analyze()" style="margin-top:14px">Generar análisis</button>
+<div id="analysis"></div>
+</section>
+
+<section id="simulador" class="page card hidden">
+<h2>Simular cartera</h2>
+<label>Capital</label><input id="simAmount" type="number" value="10000000">
+<label>Perfil</label><select id="simProfile"><option>Conservador</option><option selected>Moderado</option><option>Agresivo</option></select>
+<button class="btn" onclick="simulate()" style="margin-top:14px">Generar simulación</button>
+<div id="simulation"></div>
+</section>
+
+<section id="informe" class="page card hidden">
+<h2>Informe de activo</h2>
+<label>Ticker</label><input id="ticker" value="SPY">
+<button class="btn" onclick="report()" style="margin-top:14px">Generar informe</button>
+<div id="report"></div>
+</section>
+
+<div class="notice">La plataforma informa y simula. No indica comprar, vender o mantener, y no se conecta a brokers.</div>
+</div>
+
+<script>
+const data={
+SPY:{name:"SPDR S&P 500 ETF Trust",price:747.03,risk:"Moderado",score:82,factor:"Alta diversificación.",watch:"Valuación exigente."},
+MSFT:{name:"Microsoft",price:464.72,risk:"Moderado",score:86,factor:"Negocio sólido y diversificado.",watch:"Precio exigente."},
+NVDA:{name:"NVIDIA",price:200.75,risk:"Alto",score:81,factor:"Crecimiento ligado a IA.",watch:"Alta volatilidad."},
+URA:{name:"Global X Uranium ETF",price:39.07,risk:"Alto",score:71,factor:"Exposición al uranio.",watch:"Volatilidad sectorial."}
+};
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0)}
+function money(n,c){return new Intl.NumberFormat('es-AR',{style:'currency',currency:c,maximumFractionDigits:0}).format(n)}
+function analyze(){
+const amount=+document.getElementById('amount').value||0;
+const c=document.getElementById('currency').value;
+const a=document.getElementById('asset').value;
+const p=document.getElementById('profile').value;
+const bands=p==='Conservador'?[-8,6,12]:p==='Agresivo'?[-25,18,35]:[-12,10,20];
+document.getElementById('analysis').innerHTML=`<h3>${a} · Perfil ${p}</h3><table>
+<tr><th>Escenario</th><th>Variación</th><th>Capital final</th></tr>
+<tr><td>Adverso</td><td>${bands[0]}%</td><td>${money(amount*(1+bands[0]/100),c)}</td></tr>
+<tr><td>Intermedio</td><td>+${bands[1]}%</td><td>${money(amount*(1+bands[1]/100),c)}</td></tr>
+<tr><td>Favorable</td><td>+${bands[2]}%</td><td>${money(amount*(1+bands[2]/100),c)}</td></tr></table>`;
+}
+function simulate(){
+const amount=+document.getElementById('simAmount').value||0;
+const p=document.getElementById('simProfile').value;
+const w=p==='Conservador'?[20,10,35,25,10]:p==='Agresivo'?[40,25,10,10,15]:[30,20,20,20,10];
+const labels=['ETF amplios','Acciones de calidad','LECAP/bonos ARS','ON en USD','Liquidez'];
+document.getElementById('simulation').innerHTML=`<h3>Perfil ${p}</h3><table><tr><th>Segmento</th><th>Peso</th><th>Monto</th></tr>${labels.map((x,i)=>`<tr><td>${x}</td><td>${w[i]}%</td><td>${money(amount*w[i]/100,'ARS')}</td></tr>`).join('')}</table>`;
+}
+function report(){
+const k=document.getElementById('ticker').value.trim().toUpperCase();
+const a=data[k];
+document.getElementById('report').innerHTML=a?`<h3>${k} · ${a.name}</h3><p>Precio de muestra: <b>USD ${a.price}</b></p><p>Riesgo: <b>${a.risk}</b></p><p>Índice piloto: <b>${a.score}/100</b></p><p>✅ ${a.factor}</p><p>⚠️ ${a.watch}</p>`:`<div class="notice">Ticker no disponible en este piloto.</div>`;
+}
+</script>
+</body>
+</html>
